@@ -23,16 +23,21 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Generate Android Launcher Icons from Ic_slh_logo.jpg
+      - name: Generate Android Launcher Icons
         run: |
           sudo apt-get update && sudo apt-get install -y imagemagick
+          ICON_FILE=$(find . -maxdepth 3 -iname "*slh*" \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" \) | head -n 1)
+          if [ -z "$ICON_FILE" ]; then
+            ICON_FILE=$(find . -maxdepth 2 -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" \) | head -n 1)
+          fi
+          echo "Found icon: $ICON_FILE"
           for pair in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
             density="${pair%%:*}"
             size="${pair##*:}"
             dir="app/src/main/res/mipmap-${density}"
             mkdir -p "$dir"
-            convert Ic_slh_logo.jpg -resize "${size}x${size}^" -gravity center -extent "${size}x${size}" "$dir/ic_launcher.png"
-            convert Ic_slh_logo.jpg -resize "${size}x${size}^" -gravity center -extent "${size}x${size}" "$dir/ic_launcher_round.png"
+            convert "$ICON_FILE" -resize "${size}x${size}^" -gravity center -extent "${size}x${size}" "$dir/ic_launcher.png"
+            convert "$ICON_FILE" -resize "${size}x${size}^" -gravity center -extent "${size}x${size}" "$dir/ic_launcher_round.png"
           done
 
       - name: Build Debug APK
